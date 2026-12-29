@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Đi Chùa Tết 2027 — Lễ Phật & Check-in Cùng Bạn Bè</title>
+  <meta name="description" content="Cùng hội bạn đi chùa lễ Phật đầu năm Tết Đinh Mùi 2027, chụp ảnh kỷ niệm tại Chánh Điện và chia sẻ hành trình Check-in chùa Đồng Tháp & Toàn Quốc." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Ambient Floating Tết 2027 Petals -->
+  <div class="petals-bg" aria-hidden="true">
+    <span class="petal p1">🌼</span>
+    <span class="petal p2">🌸</span>
+    <span class="petal p3">🌼</span>
+    <span class="petal p4">🪷</span>
+    <span class="petal p5">🌸</span>
+    <span class="petal p6">🌼</span>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- ONBOARDING MODAL (Mandatory Username + Gender Nam/Nữ + Avatar Upload) -->
+  <div id="onboarding-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
+    <div class="onboarding-card">
+      <div class="tet-ribbon-badge">✨ XUÂN ĐINH MÙI • TẾT 2027 ✨</div>
+      <div class="onboarding-emblem">🪷</div>
+      <h1 id="onboarding-title" class="serif-title">Đi Chùa Lễ Phật Tết 2027</h1>
+      <p class="onboarding-subtitle">
+        Hẹn hội bạn cùng vào chùa lễ Phật, chụp ảnh kỷ niệm &amp; check-in du xuân đầu năm!
+      </p>
+
+      <!-- Step 1: Username + Gender -->
+      <div id="onboarding-step-1" class="onboarding-step">
+        <div class="step-indicator">Bước 1 / 2 • Tạo tên &amp; Chọn Chibi</div>
+
+        <label for="input-username" class="field-label">Tên hiển thị / Biệt danh <span class="required">*</span></label>
+        <input
+          id="input-username"
+          type="text"
+          class="text-input"
+          placeholder="Ví dụ: Minh Tâm, Thanh An..."
+          maxlength="28"
+          autocomplete="off"
+        />
+        <p id="username-error" class="field-error hidden"></p>
+
+        <label class="field-label" style="margin-top: 14px;">Chọn nhân vật Chibi đi chùa <span class="required">*</span></label>
+        <div class="gender-picker" id="onboarding-gender-picker">
+          <button type="button" class="gender-card active" data-gender="male">
+            <div class="gender-chibi-preview" id="preview-chibi-male"></div>
+            <span class="gender-label">👦 Nam</span>
+            <span class="gender-sub">Chibi Áo Lam Nam</span>
+          </button>
+          <button type="button" class="gender-card" data-gender="female">
+            <div class="gender-chibi-preview" id="preview-chibi-female"></div>
+            <span class="gender-label">👧 Nữ</span>
+            <span class="gender-sub">Chibi Áo Sen Nữ</span>
+          </button>
+        </div>
+
+        <button id="btn-step1-next" class="btn btn-gold btn-full" type="button">
+          Tiếp tục &amp; Tải Ảnh Đại Diện →
+        </button>
+      </div>
+
+      <!-- Step 2: Avatar Upload -->
+      <div id="onboarding-step-2" class="onboarding-step hidden">
+        <div class="step-indicator">Bước 2 / 2 • Ảnh đại diện của <strong id="step2-username-preview"></strong></div>
+        <div class="avatar-upload-box">
+          <div class="avatar-preview-ring">
+            <img id="onboarding-avatar-img" class="avatar-preview-img hidden" alt="Ảnh đại diện" />
+            <div id="onboarding-avatar-placeholder" class="avatar-placeholder">🪷</div>
+          </div>
+          <label for="input-avatar-file" class="btn btn-outline-gold upload-label">
+            📷 Tải ảnh đại diện từ máy (tùy chọn)
+          </label>
+          <input id="input-avatar-file" type="file" accept="image/*" class="sr-only" />
+          <p class="upload-hint">Ảnh đại diện sẽ xuất hiện trên khung ảnh chụp cùng hội bạn &amp; thẻ Check-in Tết 2027 (lưu trong trình duyệt).</p>
+        </div>
+        <div class="step-actions">
+          <button id="btn-step2-back" class="btn btn-ghost" type="button">← Quay lại</button>
+          <button id="btn-complete-onboarding" class="btn btn-gold" type="button">
+            Vào Du Xuân Tết 2027 ✨
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE / EDIT AVATAR & GENDER MODAL -->
+  <div id="profile-modal" class="overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="serif-title">Hồ Sơ Du Xuân 2027</h2>
+        <button id="btn-close-profile" class="icon-btn" type="button" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="avatar-upload-box compact">
+          <div class="avatar-preview-ring small">
+            <img id="profile-avatar-img" class="avatar-preview-img hidden" alt="Ảnh đại diện" />
+            <div id="profile-avatar-placeholder" class="avatar-placeholder">🪷</div>
+          </div>
+          <label for="profile-avatar-file" class="btn btn-outline-gold btn-sm upload-label">
+            📷 Đổi ảnh đại diện
+          </label>
+          <input id="profile-avatar-file" type="file" accept="image/*" class="sr-only" />
+        </div>
+
+        <label for="profile-username-input" class="field-label">Tên hiển thị</label>
+        <input id="profile-username-input" type="text" class="text-input" maxlength="28" />
+
+        <label class="field-label" style="margin-top: 12px;">Nhân vật Chibi</label>
+        <div class="gender-picker compact" id="profile-gender-picker">
+          <button type="button" class="gender-card" data-gender="male">
+            <span class="gender-label">👦 Nam</span>
+          </button>
+          <button type="button" class="gender-card" data-gender="female">
+            <span class="gender-label">👧 Nữ</span>
+          </button>
+        </div>
+
+        <p class="storage-note">💾 Dữ liệu lưu trực tiếp trong <strong>localStorage</strong> của trình duyệt này.</p>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-save-profile" class="btn btn-gold btn-full" type="button">Lưu Thay Đổi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECK-IN PASSPORT & SHARE MODAL -->
+  <div id="history-modal" class="overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-large">
+      <div class="modal-header">
+        <h2 class="serif-title">🪪 Hộ Chiếu Check-in Chùa Tết 2027</h2>
+        <button id="btn-close-history" class="icon-btn" type="button" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- Shareable Check-in Passport Actions -->
+        <div class="passport-share-box">
+          <div class="passport-actions">
+            <button id="btn-download-passport" class="btn btn-crimson btn-sm" type="button">
+              📸 Tải Ảnh Thẻ Check-in Đăng MXH
+            </button>
+            <button id="btn-copy-passport-caption" class="btn btn-outline-gold btn-sm" type="button">
+              📋 Copy Caption Facebook / Zalo
+            </button>
+          </div>
+          <canvas id="passport-canvas" class="share-preview-canvas hidden" width="1080" height="1420"></canvas>
+        </div>
+
+        <div id="history-list" class="history-list"></div>
+
+        <!-- Latest Drawn Fortune Box at the Bottom of Passport Modal -->
+        <div id="history-latest-fortune" class="history-latest-fortune hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOUVENIR PHOTO MODAL (CHỤP ẢNH LỄ PHẬT CÙNG HỘI BẠN) -->
+  <div id="photo-modal" class="overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-large">
+      <div class="modal-header">
+        <h2 class="serif-title">📸 Ảnh Kỷ Niệm Lễ Phật Tết 2027</h2>
+        <button id="btn-close-photo" class="icon-btn" type="button" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="photo-modal-tip">
+          Tải ảnh chất lượng cao bên dưới để đăng <strong>Facebook, Story, TikTok, Zalo</strong> hoặc gửi ngay cho nhóm bạn!
+        </p>
+        <div class="photo-preview-frame">
+          <img id="souvenir-photo-img" class="share-preview-img" alt="Ảnh kỷ niệm lễ Phật cùng bạn bè" />
+        </div>
+        <div class="photo-modal-actions">
+          <button id="btn-download-souvenir" class="btn btn-crimson" type="button">
+            💾 Tải Ảnh Về Máy (PNG)
+          </button>
+          <button id="btn-share-native" class="btn btn-gold" type="button">
+            🚀 Chia Sẻ Ngay
+          </button>
+          <button id="btn-copy-souvenir-caption" class="btn btn-outline-gold" type="button">
+            📋 Copy Caption MXH
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORTUNE MODAL (XIN XĂM ĐẦU NĂM TẾT 2027) -->
+  <div id="fortune-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="fortune-modal-title">
+    <div class="modal-card fortune-card">
+      <div class="modal-header">
+        <h2 id="fortune-modal-title" class="serif-title">🎋 Xin Xăm Đầu Năm 2027</h2>
+        <button id="btn-close-fortune" class="icon-btn" type="button" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- Phase 1: Shaking Bamboo Tube -->
+        <div id="fortune-shake-stage" class="fortune-shake-stage">
+          <div class="bamboo-tube" id="bamboo-tube">
+            <div class="bamboo-sticks">
+              <span class="stick s1"></span>
+              <span class="stick s2"></span>
+              <span class="stick s3"></span>
+              <span class="stick s4"></span>
+              <span class="stick s5"></span>
+            </div>
+            <div class="bamboo-body">
+              <span>XĂM<br/>2027</span>
+            </div>
+          </div>
+          <p class="fortune-shake-hint">🙏 Thành tâm chắp tay, đang lắc ống xăm cầu duyên lành...</p>
+        </div>
+
+        <!-- Phase 2: Unrolling Fortune Scroll -->
+        <div id="fortune-scroll-stage" class="fortune-scroll-stage hidden">
+          <!-- Lucky Repeated Fortune Banner (triggers when >= 3 pagodas match!) -->
+          <div id="fortune-lucky-match" class="fortune-lucky-match hidden">
+            <div class="lucky-match-title">✨ ĐIỀM ĐẠI CÁT ỨNG NGHIỆM! ✨</div>
+            <p id="fortune-lucky-match-desc"></p>
+          </div>
+
+          <div class="fortune-scroll-paper" id="fortune-scroll-paper">
+            <div class="scroll-roller top"></div>
+            <div class="scroll-content">
+              <div class="fortune-header-row">
+                <span id="fortune-number-badge" class="fortune-num-badge">Quẻ Số 01</span>
+                <span id="fortune-rank-badge" class="fortune-rank-badge">Thượng Thượng Cát</span>
+              </div>
+              <div id="fortune-category" class="fortune-category">Tài Lộc &amp; Sự Nghiệp</div>
+              <div id="fortune-poem" class="fortune-poem serif-title"></div>
+              <div class="fortune-divider">🪷</div>
+              <p id="fortune-meaning" class="fortune-meaning"></p>
+              <div id="fortune-advice" class="fortune-advice"></div>
+              <div id="fortune-pagoda-origin" class="fortune-pagoda-origin"></div>
+            </div>
+            <div class="scroll-roller bottom"></div>
+          </div>
+
+          <div class="fortune-actions">
+            <button id="btn-share-fortune-room" class="btn btn-gold" type="button">
+              🪷 Khoe Quẻ Trong Chánh Điện
+            </button>
+            <button id="btn-copy-fortune" class="btn btn-outline-gold" type="button">
+              📋 Copy Lời Xăm Đăng MXH
+            </button>
+            <button id="btn-redraw-fortune" class="btn btn-ghost btn-sm" type="button">
+              🎋 Xin lại quẻ khác
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXIT CLEAN SCREENSHOT MODE FLOATING BUTTON -->
+  <button id="btn-exit-clean-mode" class="btn btn-crimson clean-mode-exit hidden" type="button">
+    ✕ Thoát chế độ chụp màn hình
+  </button>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar" id="main-topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="btn-go-home" role="button" tabindex="0">
+        <span class="brand-icon">🪷</span>
+        <div>
+          <div class="brand-title">Đi Chùa Tết 2027 <span class="year-pill">Đinh Mùi</span></div>
+          <div class="brand-sub">Lễ Phật Cùng Hội Bạn • Check-in Du Xuân</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-open-history" class="pill-btn highlight-pill" type="button" title="Hộ chiếu Check-in & Chia sẻ MXH">
+          <span>🪪</span>
+          <span class="hide-xs">Check-in &amp; Share:</span>
+          <strong id="checkin-count-badge">0</strong>
+        </button>
+
+        <button id="btn-open-profile" class="user-pill" type="button" title="Chỉnh sửa hồ sơ">
+          <span id="nav-avatar-wrap" class="nav-avatar-wrap">🪷</span>
+          <span id="nav-username" class="nav-username">Khách</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- VIEW 1: DIRECTORY / PAGODA SELECTION -->
+  <main id="view-directory" class="main-container">
+    <!-- Hero Banner -->
+    <section class="hero-banner">
+      <img src="/assets/pagoda-banner.jpg" alt="Cảnh chùa đầu năm tại Đồng Tháp" class="hero-img" />
+      <div class="hero-overlay">
+        <div class="hero-badge">🌸 XUÂN ĐINH MÙI • TẾT 2027 • CÙNG BẠN BÈ DU XUÂN 🌸</div>
+        <h1 class="hero-title serif-title">Đi Chùa Lễ Phật &amp; Check-in Đầu Năm</h1>
+        <p class="hero-desc">
+          Rủ hội bạn cùng vào chùa lễ Phật trực tuyến, chụp ảnh kỷ niệm ngay trước Chánh Điện và khoe <strong>Hộ Chiếu Check-in Chùa Tết 2027</strong> lên mạng xã hội!
+        </p>
+        <div class="hero-quick-actions">
+          <button id="btn-hero-passport" class="btn btn-crimson btn-sm" type="button">
+            🪪 Xem &amp; Share Thẻ Check-in
+          </button>
+          <button id="btn-hero-invite" class="btn btn-gold btn-sm" type="button">
+            🔗 Copy Link Rủ Hội Bạn
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Location Filter Bar -->
+    <section class="filter-panel">
+      <div class="filter-grid">
+        <div class="filter-field">
+          <label for="select-province" class="filter-label">🏛️ Tỉnh / Thành phố</label>
+          <select id="select-province" class="select-input"></select>
+        </div>
+        <div class="filter-field">
+          <label for="select-ward" class="filter-label">📍 Xã / Phường / Thị trấn</label>
+          <select id="select-ward" class="select-input"></select>
+        </div>
+        <div class="filter-field">
+          <label for="input-search" class="filter-label">🔍 Tìm tên chùa</label>
+          <input id="input-search" type="search" class="text-input" placeholder="Nhập tên chùa..." />
+        </div>
+      </div>
+      <div class="filter-summary">
+        <span id="pagoda-result-summary">Đang tải danh sách chùa...</span>
+        <span id="ws-status-pill" class="ws-status connecting">● Đang kết nối trực tuyến...</span>
+      </div>
+    </section>
+
+    <!-- Pagoda Cards Grid -->
+    <section id="pagoda-grid" class="pagoda-grid" aria-live="polite"></section>
+  </main>
+
+  <!-- VIEW 2: PAGODA SANCTUARY (TOÀN MÀN HÌNH LỄ PHẬT + NGĂN TÙY CHỌN MŨI TÊN Ở GIỮA) -->
+  <main id="view-sanctuary" class="sanctuary-container sanctuary-immersive hidden">
+    <!-- Main Hall Stage (Takes center stage — maximizes Buddha, 7 red cushions & Chibis!) -->
+    <div class="sanctuary-stage grand-hall-scene" id="sanctuary-stage">
+      <!-- Unified Crisp HD Full-Hall Background Image -->
+      <img id="buddha-altar-img" src="/assets/chanh-dien-hd.jpg" alt="Chánh Điện Tượng Phật Thích Ca Mâu Ni" class="grand-hall-bg" crossorigin="anonymous" />
+
+      <!-- Gentle Altar Halo & Incense Smoke -->
+      <div class="altar-halo grand-halo" aria-hidden="true"></div>
+      <div class="incense-smoke-layer grand-smoke" id="incense-smoke-layer" aria-hidden="true">
+        <span class="smoke s1"></span>
+        <span class="smoke s2"></span>
+        <span class="smoke s3"></span>
+      </div>
+
+      <!-- Minimal Back + Stamp Top-Left -->
+      <div class="stage-top-left">
+        <button id="btn-quick-back" class="stage-back-btn" type="button" title="Chọn chùa khác" aria-label="Chọn chùa khác">←</button>
+        <div class="stage-tet-stamp" id="stage-tet-stamp">
+          <span class="stamp-year">🌸 TẾT 2027</span>
+          <span class="stamp-pagoda" id="stamp-pagoda-name">Chùa Phước Kiển</span>
+        </div>
+      </div>
+
+      <!-- Minimal Compact Seat Counter Pill (top-right) -->
+      <div class="minimal-seat-pill" id="seat-queue-banner" title="Số chỗ lễ Phật & người đang chờ">
+        <span id="seat-status-text">🪷 0/7</span>
+        <span id="waiting-count-pill" class="hidden">0</span>
+      </div>
+
+      <!-- Current Pagoda Drawn Fortune Badge -->
+      <button id="stage-fortune-badge" class="stage-fortune-badge hidden" type="button" title="Xem lại lá xăm">
+        <span class="sf-icon">🎋</span>
+        <span class="sf-text" id="stage-fortune-text">Quẻ 01</span>
+      </button>
+
+      <!-- Interactive Perspective Floor Overlay (7 Red Round Cushions on the Floor + Lower Waiting Area) -->
+      <div class="hall-floor grand-floor-overlay" id="hall-floor">
+        <div class="seats-row grand-seats-row" id="seats-row"></div>
+        <div class="avatars-layer" id="avatars-layer"></div>
+      </div>
+
+      <!-- CENTER ARROW TOGGLE BUTTON (Nhấn mũi tên ở giữa để mở/đóng tùy chọn!) -->
+      <button id="btn-toggle-drawer" class="drawer-arrow-btn" type="button" aria-expanded="false" aria-controls="sanctuary-drawer" title="Mở / Ẩn tùy chọn lễ Phật">
+        <span class="drawer-arrow-icon" id="drawer-arrow-icon">▲</span>
+      </button>
+    </div>
+
+    <!-- COLLAPSIBLE BOTTOM OPTIONS DRAWER (Ẩn mặc định — nhấn mũi tên ở giữa để hiện lên thao tác!) -->
+    <div id="sanctuary-drawer-backdrop" class="drawer-backdrop hidden"></div>
+    <section id="sanctuary-drawer" class="sanctuary-drawer collapsed" aria-hidden="true">
+      <div class="drawer-handle-row">
+        <button id="btn-close-drawer-arrow" class="drawer-close-pill" type="button" aria-label="Thu gọn tùy chọn">
+          <span>▼ Thu gọn</span>
+        </button>
+      </div>
+
+      <!-- Pagoda Header & Quick Actions inside Drawer -->
+      <div class="sanctuary-topbar drawer-header-bar" id="sanctuary-topbar">
+        <div class="sanctuary-title-group">
+          <h2 id="sanctuary-pagoda-name" class="serif-title">Chùa Phước Kiển</h2>
+          <p id="sanctuary-pagoda-addr" class="sanctuary-addr">Xã Hòa Tân, Châu Thành, Đồng Tháp</p>
+        </div>
+        <div class="sanctuary-right-actions">
+          <button id="btn-leave-pagoda" class="btn btn-outline-gold btn-sm" type="button">← Đổi chùa</button>
+          <span id="sanctuary-online-badge" class="online-badge">👥 1</span>
+          <button id="btn-invite-friend" class="btn btn-outline-gold btn-sm" type="button">🔗 Mời Bạn</button>
+          <button id="btn-sanctuary-checkin" class="btn btn-gold btn-sm" type="button">📍 Check-in</button>
+        </div>
+      </div>
+
+      <!-- Action Buttons + Wish Form + Present Users -->
+      <div class="sanctuary-controls drawer-controls-body" id="sanctuary-controls">
+        <div class="control-buttons">
+          <button id="btn-auto-seat" class="btn btn-gold" type="button">🧎 Tiến lên ghế trống</button>
+          <button id="btn-leave-seat" class="btn btn-outline-gold hidden" type="button">🚶 Rời ghế</button>
+          <button id="btn-offer-incense" class="btn btn-crimson" type="button">🕯️ Thắp Hương</button>
+          <button id="btn-bow-buddha" class="btn btn-crimson" type="button">🙏 Lạy Phật</button>
+          <button id="btn-draw-fortune" class="btn btn-fortune" type="button">🎋 Xin Xăm Đầu Năm</button>
+          <button id="btn-take-photo" class="btn btn-social-photo" type="button">📸 Chụp Ảnh Kỷ Niệm</button>
+          <button id="btn-clean-screenshot" class="btn btn-outline-gold" type="button">🖼️ Chụp Màn Hình Sạch</button>
+        </div>
+
+        <form id="wish-form" class="wish-form">
+          <input
+            id="input-wish"
+            type="text"
+            class="text-input"
+            placeholder="Nhập lời cầu nguyện Tết 2027..."
+            maxlength="80"
+          />
+          <button class="btn btn-gold" type="submit">Gửi 🪷</button>
+        </form>
+
+        <div class="present-users-bar">
+          <span class="present-label">Đang lễ Phật cùng nhau:</span>
+          <div id="present-users-list" class="present-users-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/data/pagodas.js"></script>
+  <script src="/data/fortunes.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

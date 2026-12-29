@@ -1,0 +1,11 @@
+{
+  "name": "di-chua-dau-nam",
+  "version": "1.0.0",
+  "description": "Ứng dụng web Đi Chùa Lễ Phật Đầu Năm - Đồng Tháp & Toàn Quốc",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev:cf": "npx wrangler dev",
+    "deploy:cf": "npx wrangler deploy"
+  }
+}
